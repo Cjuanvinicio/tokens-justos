@@ -1,0 +1,6 @@
+{
+  "_nota": "Precios implícitos en USD por millón de tokens (in, out, cw = escritura de caché a 1 h, cw5 = a 5 min, cr = lectura). Medidos contra registros cost-state el 24-11-2026; no son una tarifa oficial ni facturación.",
+  "claude-opus-5": {"in": 4, "out": 20, "cw": 8, "cw5": 5, "cr": 0.2},
+  "claude-sonnet-5": {"in": 2, "out": 10, "cw": 4, "cw5": 2.5, "cr": 0.1},
+  "claude-haiku-5": {"in": 0.1, "out": 0.5, "cw": 0.2, "cw5": 0.125, "cr": 0.005}
+}

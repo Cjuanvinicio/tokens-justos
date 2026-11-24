@@ -1,0 +1,538 @@
+{
+ "version": 1,
+ "generado": "2026-11-24T09:33:38-04:00",
+ "filtros": {
+  "desde": "2026-11-10",
+  "hasta": null,
+  "proyecto": null,
+  "sesion": null,
+  "umbral_rotura": 40000
+ },
+ "principal": {
+  "turnos": 471,
+  "input": 1146,
+  "cache_write": 4035045,
+  "cache_write_1h": 4035045,
+  "cache_write_5m": 0,
+  "cache_read": 172829080,
+  "output": 447350,
+  "contexto_max": 715369,
+  "contexto_suma": 176865271
+ },
+ "subagentes_total": {
+  "turnos": 587,
+  "input": 1192,
+  "cache_write": 3133884,
+  "cache_write_1h": 0,
+  "cache_write_5m": 3133884,
+  "cache_read": 47709079,
+  "output": 951306,
+  "contexto_max": 293715,
+  "contexto_suma": 50844155
+ },
+ "modelos": {
+  "claude-opus-5-5": {
+   "turnos": 891,
+   "input": 2000,
+   "cache_write": 6129604,
+   "cache_write_1h": 4035045,
+   "cache_write_5m": 2094559,
+   "cache_read": 212618445,
+   "output": 1092472,
+   "contexto_max": 715369,
+   "contexto_suma": 218750049
+  },
+  "claude-sonnet-5-5": {
+   "turnos": 163,
+   "input": 330,
+   "cache_write": 1006245,
+   "cache_write_1h": 0,
+   "cache_write_5m": 1006245,
+   "cache_read": 7911950,
+   "output": 300788,
+   "contexto_max": 151091,
+   "contexto_suma": 8918525
+  },
+  "claude-haiku-5-5": {
+   "turnos": 4,
+   "input": 8,
+   "cache_write": 33080,
+   "cache_write_1h": 0,
+   "cache_write_5m": 33080,
+   "cache_read": 7764,
+   "output": 5396,
+   "contexto_max": 21213,
+   "contexto_suma": 40852
+  }
+ },
+ "agentes": {
+  "equipo-monitor": {
+   "turnos": 13,
+   "input": 26,
+   "cache_write": 71766,
+   "cache_write_1h": 0,
+   "cache_write_5m": 71766,
+   "cache_read": 77213,
+   "output": 42591,
+   "contexto_max": 20587,
+   "contexto_suma": 149005,
+   "ejecuciones": 5
+  },
+  "equipo-especialista": {
+   "turnos": 59,
+   "input": 118,
+   "cache_write": 241429,
+   "cache_write_1h": 0,
+   "cache_write_5m": 241429,
+   "cache_read": 3743192,
+   "output": 101429,
+   "contexto_max": 173127,
+   "contexto_suma": 3984739,
+   "ejecuciones": 5
+  },
+  "equipo-cohesionador": {
+   "turnos": 8,
+   "input": 16,
+   "cache_write": 54882,
+   "cache_write_1h": 0,
+   "cache_write_5m": 54882,
+   "cache_read": 25693,
+   "output": 10118,
+   "contexto_max": 19505,
+   "contexto_suma": 80591,
+   "ejecuciones": 4
+  },
+  "equipo-investigador": {
+   "turnos": 44,
+   "input": 88,
+   "cache_write": 383492,
+   "cache_write_1h": 0,
+   "cache_write_5m": 383492,
+   "cache_read": 2019611,
+   "output": 64062,
+   "contexto_max": 151091,
+   "contexto_suma": 2403191,
+   "ejecuciones": 6
+  },
+  "equipo-rematador": {
+   "turnos": 53,
+   "input": 110,
+   "cache_write": 172296,
+   "cache_write_1h": 0,
+   "cache_write_5m": 172296,
+   "cache_read": 1942664,
+   "output": 43797,
+   "contexto_max": 69745,
+   "contexto_suma": 2115070,
+   "ejecuciones": 4
+  },
+  "equipo-lider": {
+   "turnos": 17,
+   "input": 34,
+   "cache_write": 100967,
+   "cache_write_1h": 0,
+   "cache_write_5m": 100967,
+   "cache_read": 64513,
+   "output": 37653,
+   "contexto_max": 22733,
+   "contexto_suma": 165514,
+   "ejecuciones": 10
+  },
+  "equipo-innovador": {
+   "turnos": 8,
+   "input": 18,
+   "cache_write": 86700,
+   "cache_write_1h": 0,
+   "cache_write_5m": 86700,
+   "cache_read": 28405,
+   "output": 26314,
+   "contexto_max": 51980,
+   "contexto_suma": 115123,
+   "ejecuciones": 4
+  },
+  "equipo-estratega": {
+   "turnos": 27,
+   "input": 54,
+   "cache_write": 231403,
+   "cache_write_1h": 0,
+   "cache_write_5m": 231403,
+   "cache_read": 709540,
+   "output": 68041,
+   "contexto_max": 77504,
+   "contexto_suma": 940997,
+   "ejecuciones": 6
+  },
+  "equipo-legal": {
+   "turnos": 19,
+   "input": 38,
+   "cache_write": 84615,
+   "cache_write_1h": 0,
+   "cache_write_5m": 84615,
+   "cache_read": 288177,
+   "output": 24016,
+   "contexto_max": 37448,
+   "contexto_suma": 372830,
+   "ejecuciones": 3
+  },
+  "equipo-implementador": {
+   "turnos": 155,
+   "input": 320,
+   "cache_write": 837075,
+   "cache_write_1h": 0,
+   "cache_write_5m": 837075,
+   "cache_read": 20429708,
+   "output": 257193,
+   "contexto_max": 293715,
+   "contexto_suma": 21267103,
+   "ejecuciones": 5
+  },
+  "equipo-impulsor": {
+   "turnos": 4,
+   "input": 8,
+   "cache_write": 35240,
+   "cache_write_1h": 0,
+   "cache_write_5m": 35240,
+   "cache_read": 18665,
+   "output": 10642,
+   "contexto_max": 24461,
+   "contexto_suma": 53913,
+   "ejecuciones": 2
+  },
+  "equipo-usuario": {
+   "turnos": 3,
+   "input": 6,
+   "cache_write": 32475,
+   "cache_write_1h": 0,
+   "cache_write_5m": 32475,
+   "cache_read": 40362,
+   "output": 6615,
+   "contexto_max": 32477,
+   "contexto_suma": 72843,
+   "ejecuciones": 1
+  },
+  "general-purpose": {
+   "turnos": 98,
+   "input": 196,
+   "cache_write": 411788,
+   "cache_write_1h": 0,
+   "cache_write_5m": 411788,
+   "cache_read": 13873031,
+   "output": 85194,
+   "contexto_max": 256388,
+   "contexto_suma": 14285015,
+   "ejecuciones": 2
+  },
+  "equipo-disenador": {
+   "turnos": 75,
+   "input": 152,
+   "cache_write": 356676,
+   "cache_write_1h": 0,
+   "cache_write_5m": 356676,
+   "cache_read": 4440541,
+   "output": 168245,
+   "contexto_max": 109454,
+   "contexto_suma": 4797369,
+   "ejecuciones": 4
+  },
+  "web-fetch": {
+   "turnos": 4,
+   "input": 8,
+   "cache_write": 33080,
+   "cache_write_1h": 0,
+   "cache_write_5m": 33080,
+   "cache_read": 7764,
+   "output": 5396,
+   "contexto_max": 21213,
+   "contexto_suma": 40852,
+   "ejecuciones": 2
+  }
+ },
+ "sesiones": {
+  "42ceb4ad-e902-4e8a-9d82-ef5694ca3f99": {
+   "proyecto": "-home-cecco",
+   "principal": {
+    "turnos": 181,
+    "input": 444,
+    "cache_write": 1018273,
+    "cache_write_1h": 1018273,
+    "cache_write_5m": 0,
+    "cache_read": 43040729,
+    "output": 207136,
+    "contexto_max": 436156,
+    "contexto_suma": 44059446
+   },
+   "subagentes": {
+    "turnos": 114,
+    "input": 230,
+    "cache_write": 598189,
+    "cache_write_1h": 0,
+    "cache_write_5m": 598189,
+    "cache_read": 1174579,
+    "output": 204665,
+    "contexto_max": 58290,
+    "contexto_suma": 1772998
+   },
+   "n_subagentes": 35,
+   "prompts": 13,
+   "compactaciones": [
+    {
+     "trigger": "auto",
+     "preTokens": 384824
+    },
+    {
+     "trigger": "auto",
+     "preTokens": 213440
+    }
+   ],
+   "roturas": [
+    {
+     "momento": "2026-11-11T17:17",
+     "modelo": "claude-opus-5-5",
+     "reescribe": 100242,
+     "pausa_min": 134
+    },
+    {
+     "momento": "2026-11-11T19:37",
+     "modelo": "claude-opus-5-5",
+     "reescribe": 87685,
+     "pausa_min": 128
+    },
+    {
+     "momento": "2026-11-12T13:00",
+     "modelo": "claude-opus-5-5",
+     "reescribe": 116065,
+     "pausa_min": 1023
+    },
+    {
+     "momento": "2026-11-23T18:55",
+     "modelo": "claude-opus-5-5",
+     "reescribe": 219082,
+     "pausa_min": 16164
+    }
+   ]
+  },
+  "b205cd59-8e15-4445-ab03-ea798bc6fbe5": {
+   "proyecto": "-home-cecco",
+   "principal": {
+    "turnos": 290,
+    "input": 702,
+    "cache_write": 3016772,
+    "cache_write_1h": 3016772,
+    "cache_write_5m": 0,
+    "cache_read": 129788351,
+    "output": 240214,
+    "contexto_max": 715369,
+    "contexto_suma": 132805825
+   },
+   "subagentes": {
+    "turnos": 473,
+    "input": 962,
+    "cache_write": 2535695,
+    "cache_write_1h": 0,
+    "cache_write_5m": 2535695,
+    "cache_read": 46534500,
+    "output": 746641,
+    "contexto_max": 293715,
+    "contexto_suma": 49071157
+   },
+   "n_subagentes": 28,
+   "prompts": 33,
+   "compactaciones": [],
+   "roturas": [
+    {
+     "momento": "2026-11-22T03:47",
+     "modelo": "claude-opus-5-5",
+     "reescribe": 474809,
+     "pausa_min": 134
+    },
+    {
+     "momento": "2026-11-23T13:56",
+     "modelo": "claude-opus-5-5",
+     "reescribe": 540624,
+     "pausa_min": 2034
+    },
+    {
+     "momento": "2026-11-23T19:10",
+     "modelo": "claude-opus-5-5",
+     "reescribe": 639107,
+     "pausa_min": 255
+    },
+    {
+     "momento": "2026-11-24T13:06",
+     "modelo": "claude-opus-5-5",
+     "reescribe": 693548,
+     "pausa_min": 1026
+    }
+   ]
+  }
+ },
+ "herramientas": {
+  "Read(imagen)": {
+   "llamadas": 59,
+   "chars": 13372803,
+   "media_chars": 226657
+  },
+  "Bash": {
+   "llamadas": 635,
+   "chars": 1357913,
+   "media_chars": 2138
+  },
+  "Read": {
+   "llamadas": 63,
+   "chars": 1125379,
+   "media_chars": 17863
+  },
+  "Read(pdf)": {
+   "llamadas": 2,
+   "chars": 983392,
+   "media_chars": 491696
+  },
+  "WebSearch": {
+   "llamadas": 128,
+   "chars": 549966,
+   "media_chars": 4296
+  },
+  "WebFetch": {
+   "llamadas": 96,
+   "chars": 523035,
+   "media_chars": 5448
+  },
+  "Agent": {
+   "llamadas": 63,
+   "chars": 67006,
+   "media_chars": 1063
+  },
+  "Write": {
+   "llamadas": 92,
+   "chars": 14749,
+   "media_chars": 160
+  },
+  "SubagentHandback": {
+   "llamadas": 64,
+   "chars": 6208,
+   "media_chars": 97
+  },
+  "SendMessage": {
+   "llamadas": 12,
+   "chars": 4161,
+   "media_chars": 346
+  },
+  "AskUserQuestion": {
+   "llamadas": 7,
+   "chars": 3979,
+   "media_chars": 568
+  },
+  "Edit": {
+   "llamadas": 17,
+   "chars": 2694,
+   "media_chars": 158
+  },
+  "TaskStop": {
+   "llamadas": 1,
+   "chars": 1950,
+   "media_chars": 1950
+  },
+  "Glob": {
+   "llamadas": 3,
+   "chars": 1943,
+   "media_chars": 647
+  },
+  "ToolSearch": {
+   "llamadas": 8,
+   "chars": 1845,
+   "media_chars": 230
+  },
+  "SendUserFile": {
+   "llamadas": 6,
+   "chars": 1814,
+   "media_chars": 302
+  },
+  "Grep": {
+   "llamadas": 1,
+   "chars": 1664,
+   "media_chars": 1664
+  },
+  "mcp:terminal/read_terminal": {
+   "llamadas": 4,
+   "chars": 1095,
+   "media_chars": 273
+  },
+  "mcp:terminal/run_in_terminal": {
+   "llamadas": 3,
+   "chars": 936,
+   "media_chars": 312
+  },
+  "mcp:efcdee70-bbe/notion-fetch": {
+   "llamadas": 1,
+   "chars": 870,
+   "media_chars": 870
+  },
+  "ListAgents": {
+   "llamadas": 1,
+   "chars": 623,
+   "media_chars": 623
+  },
+  "CronCreate": {
+   "llamadas": 2,
+   "chars": 344,
+   "media_chars": 172
+  },
+  "Skill": {
+   "llamadas": 2,
+   "chars": 55,
+   "media_chars": 27
+  }
+ },
+ "roturas": {
+  "n": 8,
+  "tokens": 2871162,
+  "tras_pausa_60": 2871162,
+  "subagentes": {
+   "n": 5,
+   "tokens": 410462,
+   "tras_pausa_5": 235431
+  }
+ },
+ "indicadores": {
+  "prompts_humanos": 46,
+  "turnos_principal": 471,
+  "contexto_medio_principal": 375510,
+  "contexto_medio_subagentes": 86616,
+  "cache_read_por_turno_principal": 366940,
+  "salida_por_turno": 1321,
+  "reescritura_tras_pausa_60_por_100_prompts": 6241656.5,
+  "cache_write_por_100_prompts": 15584628.3,
+  "tokens_totales_por_100_prompts": 498061047.8,
+  "chars_medios_read_texto": 17863,
+  "chars_medios_bash": 2138,
+  "lecturas_con_rango": "6/63",
+  "proporcion_lecturas_con_rango": 0.095,
+  "subagentes_ejecuciones": 63
+ },
+ "coste_usd": {
+  "nota": "estimación con los precios de --precios; no es facturación",
+  "por_modelo": {
+   "claude-opus-5-5": 107.1343,
+   "claude-sonnet-5-5": 6.3153,
+   "claude-haiku-5-5": 0.0069
+  },
+  "total": 113.46,
+  "por_ejecucion_agente": {
+   "equipo-monitor": 0.245,
+   "equipo-especialista": 0.797,
+   "equipo-cohesionador": 0.06,
+   "equipo-investigador": 0.3,
+   "equipo-rematador": 0.423,
+   "equipo-lider": 0.127,
+   "equipo-innovador": 0.241,
+   "equipo-estratega": 0.365,
+   "equipo-legal": 0.32,
+   "equipo-implementador": 2.683,
+   "equipo-impulsor": 0.098,
+   "equipo-usuario": 0.151,
+   "general-purpose": 3.269,
+   "equipo-disenador": 0.755,
+   "web-fetch": 0.003
+  }
+ }
+}

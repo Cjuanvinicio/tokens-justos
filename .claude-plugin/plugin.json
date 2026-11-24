@@ -1,0 +1,77 @@
+{
+  "name": "tokens-justos",
+  "displayName": "Tokens justos",
+  "version": "0.1.0",
+  "description": "Ahorro de tokens sin perder calidad: pausas sin reconstruir la caché, contexto acotado, lecturas y salidas filtradas, delegación económica, respuestas sin duplicados y auditoría de consumo local.",
+  "author": {
+    "name": "Cjuanvinicio"
+  },
+  "repository": "https://github.com/Cjuanvinicio/tokens-justos",
+  "keywords": [
+    "tokens",
+    "cache",
+    "contexto",
+    "consumo",
+    "español"
+  ],
+  "userConfig": {
+    "aviso_cache": {
+      "type": "string",
+      "title": "Aviso de caché fría",
+      "description": "avisar: mensaje al volver de una pausa larga con mucho contexto. bloquear-una-vez: retiene el primer mensaje tras la pausa (reenviarlo continúa). off: desactivado.",
+      "options": [
+        "avisar",
+        "bloquear-una-vez",
+        "off"
+      ],
+      "default": "avisar"
+    },
+    "umbral_contexto_k": {
+      "type": "number",
+      "title": "Contexto mínimo para avisar (miles de tokens)",
+      "description": "Por debajo de este contexto no se avisa de la caché fría.",
+      "default": 150,
+      "min": 20,
+      "max": 1000
+    },
+    "ttl_cache_min": {
+      "type": "number",
+      "title": "TTL de la caché del hilo principal (minutos)",
+      "description": "60 con suscripción (valor por defecto de Claude Code); 5 con clave de API.",
+      "default": 60,
+      "min": 5,
+      "max": 60
+    },
+    "reducir_imagenes": {
+      "type": "boolean",
+      "title": "Reducir imágenes grandes antes de leerlas",
+      "description": "Crea una copia reducida en el scratchpad; el original no se toca y una segunda lectura lo abre completo.",
+      "default": true
+    },
+    "imagen_lado_max": {
+      "type": "number",
+      "title": "Lado mayor de la copia reducida (px)",
+      "description": "Se reduce solo si la imagen supera 1,25 veces este valor.",
+      "default": 1280,
+      "min": 256,
+      "max": 4096
+    },
+    "filtro_bash": {
+      "type": "boolean",
+      "title": "Filtro de salidas largas de Bash (opcional)",
+      "description": "Desactivado por defecto. Recorta salidas de más de umbral_bash_chars guardando siempre la salida completa en un archivo.",
+      "default": false
+    },
+    "umbral_bash_chars": {
+      "type": "number",
+      "title": "Umbral del filtro de Bash (caracteres)",
+      "description": "Solo se filtran salidas más largas que esto.",
+      "default": 8000,
+      "min": 2000,
+      "max": 100000
+    }
+  },
+  "network": {
+    "hosts": []
+  }
+}

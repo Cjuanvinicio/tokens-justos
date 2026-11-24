@@ -1,0 +1,14 @@
+{
+  "name": "tokens-justos",
+  "description": "Marketplace propio con el plugin tokens-justos.",
+  "owner": {
+    "name": "Cjuanvinicio"
+  },
+  "plugins": [
+    {
+      "name": "tokens-justos",
+      "source": "./",
+      "description": "Skills, hooks y script de medición para gastar menos tokens sin perder calidad."
+    }
+  ]
+}
