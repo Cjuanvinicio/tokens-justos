@@ -17,12 +17,12 @@ arranca ya con las skills y los hooks.
 Desde la copia local del repositorio (es su propio marketplace):
 
 ```sh
-claude plugin validate /home/cecco/proyectos/tokens-justos
-claude plugin marketplace add /home/cecco/proyectos/tokens-justos
+claude plugin validate ~/proyectos/tokens-justos
+claude plugin marketplace add ~/proyectos/tokens-justos
 claude plugin install tokens-justos@tokens-justos
 ```
 
-O, cuando esté en GitHub (repositorio privado; usa las credenciales de `gh`/git):
+O desde GitHub (repositorio privado; usa las credenciales de `gh`/git):
 
 ```sh
 claude plugin marketplace add Cjuanvinicio/tokens-justos
@@ -42,8 +42,11 @@ sesión. Para quitarlo: `claude plugin uninstall tokens-justos@tokens-justos`.
 | Reducción de imágenes (`PreToolUse` de Read) | Activa | Copia a 1280 px en el scratchpad si la imagen pasa de 1600 px; el original no se toca |
 | Filtro de Bash (`PostToolUse` de Bash) | **Desactivado** | Ver apartado 5 |
 
-Ningún hook aprueba ni deniega permisos: solo avisan, añaden contexto o sustituyen la copia que se
-lee. Si un hook falla (sin Python, sin PIL, JSON raro, error propio), sale con código 0 sin salida y
+Ningún hook aprueba ni deniega permisos (no existe ningún `deny`, tampoco para PDF): solo avisan, añaden
+contexto o sustituyen la copia de la imagen que se lee. La única excepción de comportamiento es el modo
+opcional `bloquear-una-vez` (apartado 4), que retiene un mensaje una vez por pausa.
+
+Si un hook falla (sin Python, sin PIL, JSON raro, error propio), sale con código 0 sin salida y
 Claude Code sigue como si no existiera (`onFailure: "continue"`).
 
 Todos los hooks entran por `sh -c 'sh "$1" <modo>; exit 0' tokens-justos .../scripts/puerta.sh`. El
@@ -131,7 +134,7 @@ scratchpad de la sesión, que es privado y se limpia con él.
 ## 7. Pruebas del repositorio
 
 ```sh
-cd /home/cecco/proyectos/tokens-justos
+cd ~/proyectos/tokens-justos
 for f in scripts/*.py tests/*.py; do python3 -I -m py_compile "$f"; done
 python3 -I -m unittest discover -s tests -v
 claude plugin validate --strict .

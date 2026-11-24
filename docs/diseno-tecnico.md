@@ -255,7 +255,7 @@ se añade a los PATHS de restic (regla de repo y respaldo).
 - **Hook `reducir-lectura` (PreToolUse, matcher `Read`).**
   - Imagen de más de 1.600 px de lado mayor o de más de 1,5 MB: genera con PIL una copia a 1.280 px en el scratchpad y
     devuelve `updatedInput` con esa ruta [D docs: PreToolUse admite `updatedInput`]. El original no se toca.
-  - PDF de más de 10 páginas sin `pages`: `deny` con motivo ("indica pages o usa pdftotext").
+  - PDF: el hook no interviene (Read ya exige `pages` en los PDF de más de 10 páginas). En la versión construida no existe ningún `deny`.
   - Excepción: `TOKENS_JUSTOS_HIRES=1` o rutas de `diseno/`, para el Diseñador cuando la fidelidad importa.
 - **Ahorro [E].** −50-70 % de tokens por imagen; −40-60 % del volumen de Read de texto. En conjunto, ≈5-8 % del total
   por el multiplicador de permanencia.

@@ -15,8 +15,8 @@ creas en los números solo cuando los hayas visto en tu propio uso.
 
 ## El problema: dónde se van los tokens
 
-Antes de recortar nada se midió. El análisis cubre **211 sesiones reales de Claude Code** (10 principales, 196
-subagentes y 5.077 respuestas del modelo) entre el 12-10 y el 24-11-2026, en un solo entorno: una persona que trabaja
+Antes de recortar nada se midió. El análisis cubre **211 archivos de registro reales de Claude Code** (las cifras salen de 10 sesiones
+principales, 196 subagentes y 5.077 respuestas del modelo) entre el 12-10 y el 24-11-2026, en un solo entorno: una persona que trabaja
 con un equipo de subagentes y sesiones largas. Tu reparto puede ser distinto; por eso el plugin incluye el medidor.
 
 <p align="center">
@@ -81,13 +81,15 @@ para pegar está en [docs/reglas-claude-md.md](docs/reglas-claude-md.md).
 
 | Hook | Evento | Qué hace | Estado |
 |---|---|---|---|
-| `aviso-cache-fria` (`scripts/aviso_cache_fria.py`) | `UserPromptSubmit` | Si llevas 58 min o más parado y el contexto pasa de 150k, te avisa una sola vez con el coste de continuar y tus opciones (`/compact`, sesión nueva con traspaso o reenviar el mensaje). | Activo |
-| `reducir-lectura` (`scripts/reducir_lectura.py`) | `PreToolUse` sobre `Read` | Lee una copia reducida de las imágenes enormes y pide rango en PDF largos. El original no se toca. | Activo |
+| `aviso-cache-fria` (`scripts/aviso_cache_fria.py`) | `UserPromptSubmit` y `SessionStart` (al reanudar) | Si llevas 58 min o más parado (con el TTL de 60 min por defecto) y el contexto pasa de 150k, te avisa una sola vez con el coste de continuar y tus opciones (`/compact`, sesión nueva con traspaso o reenviar el mensaje). | Activo (modo `avisar`) |
+| `reducir-lectura` (`scripts/reducir_lectura.py`) | `PreToolUse` sobre `Read` | Lee una copia reducida de las imágenes enormes (PNG, JPEG, GIF, WEBP) del proyecto. El original no se toca. No interviene en los PDF. | Activo |
 | `filtrar-salida` (`scripts/filtrar_salida.py`) | `PostToolUse` sobre `Bash` | Quita barras de progreso y repeticiones de salidas de más de 8k caracteres y conserva errores y las últimas líneas. | **Desactivado por defecto** |
 
 Los hooks viven en [hooks/hooks.json](hooks/hooks.json). Garantías:
 
-- **No tocan tus permisos.** Ningún hook aprueba por ti ni se salta una confirmación.
+- **No tocan tus permisos.** Ningún hook aprueba, deniega ni se salta una confirmación; no hay ninguna regla `deny`.
+- **No retienen tus mensajes salvo que lo pidas.** El único bloqueo posible es el modo opcional `bloquear-una-vez` del
+  aviso de caché fría (desactivado de serie): retiene el primer mensaje tras la pausa y reenviarlo continúa.
 - **Fallan en abierto.** Si el hook se rompe, no encuentra el transcript o recibe algo inesperado, deja pasar la
   acción como si no existiera. Nunca bloquea tu trabajo por un error propio.
 - **Sin pérdida de información.** Todo lo que se recorta deja la versión completa en un archivo, y el mensaje te dice
@@ -104,17 +106,15 @@ claude plugin marketplace add ~/proyectos/tokens-justos
 claude plugin install tokens-justos@tokens-justos
 ```
 
-Instálalo **entre sesiones** (los hooks y la lista de skills se cargan al arrancar). Después, pega en tu
+Instálalo **entre sesiones**, no en mitad de una grande (los hooks y la lista de skills se cargan al arrancar). Después, pega en tu
 `~/.claude/CLAUDE.md` el bloque de [`docs/reglas-claude-md.md`](docs/reglas-claude-md.md) y revisa los ajustes
 opcionales de [`docs/instalacion.md`](docs/instalacion.md). El filtro de salidas de Bash viene **desactivado**: se activa con
 la opción `filtro_bash` del plugin o con `TOKENS_JUSTOS_FILTRO_BASH=1`.
 
 Desinstalar: `claude plugin uninstall tokens-justos@tokens-justos`.
 
-Instálalo entre sesiones, no en mitad de una grande. Después, si quieres el efecto completo, pega el bloque de
-[docs/reglas-claude-md.md](docs/reglas-claude-md.md) en tu `CLAUDE.md`. El plugin no modifica tu configuración; los
-ajustes con ahorro adicional (como la ventana de autocompactación) están descritos en el apartado 3 de
-[docs/diseno-tecnico.md](docs/diseno-tecnico.md) y los decides tú.
+El plugin no modifica tu configuración; los ajustes con ahorro adicional (como la ventana de autocompactación) están
+descritos en el apartado 3 de [docs/diseno-tecnico.md](docs/diseno-tecnico.md) y los decides tú.
 
 ## Medir tu consumo
 
@@ -179,7 +179,7 @@ tokens-justos/
   scripts/      consumo_tokens.py y los scripts de los hooks
   tests/        pruebas con datos sintéticos
   tools/        herramientas de apoyo
-  docs/         diseno-tecnico.md, investigacion.md, reglas-claude-md.md
+  docs/         instalacion.md, reglas-claude-md.md, diseno-tecnico.md, investigacion.md y la línea base medida
   assets/       identidad visual (DISENO.md) y generar.py para regenerar los SVG
 ```
 
