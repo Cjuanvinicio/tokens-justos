@@ -46,6 +46,25 @@ Ningún hook aprueba ni deniega permisos: solo avisan, añaden contexto o sustit
 lee. Si un hook falla (sin Python, sin PIL, JSON raro, error propio), sale con código 0 sin salida y
 Claude Code sigue como si no existiera (`onFailure: "continue"`).
 
+Todos los hooks entran por `sh -c 'sh "$1" <modo>; exit 0' tokens-justos .../scripts/puerta.sh`. El
+envoltorio existe porque `python3 script-que-no-existe` y `sh script-que-no-existe` salen con código 2,
+que Claude Code interpreta como bloqueo (rechazaría cada prompt y cada Read) si el plugin se mueve o
+se borra a medias. Con el envoltorio, sin `python3` o sin los scripts, el hook sale 0 y no hace nada.
+
+Límites de seguridad de la reducción de imágenes: Claude Code evalúa los permisos contra la ruta que
+devuelve el hook (la copia del scratchpad), no contra la original. Por eso solo se reducen imágenes
+cuyo destino real (symlinks resueltos) está dentro del proyecto (`cwd`, `CLAUDE_PROJECT_DIR`) o del
+scratchpad, y no se reduce nada si alguna configuración (`~/.claude/settings*.json`,
+`.claude/settings*.json` del proyecto o la gestionada) tiene reglas `deny`/`ask` de `Read` o no se
+puede leer. PIL solo abre PNG, JPEG, GIF y WEBP (nunca EPS/PS, que llamarían a Ghostscript) y se
+ignoran imágenes de más de 60 Mpx.
+
+Archivos que escriben los hooks: estado (`aviso_cache.json`, `imagenes_reducidas.json`, solo rutas de
+imagen, sesión y hora) en `CLAUDE_PLUGIN_DATA`; copias reducidas y salidas de Bash en el scratchpad.
+Si falta el scratchpad o `CLAUDE_PLUGIN_DATA`, usan `/tmp/tokens-justos-<uid>` (0700; se rechaza si no
+es del usuario, es un enlace o lo puede escribir otro), que no se limpia hasta que el sistema vacía
+`/tmp`. Las escrituras son atómicas con temporales únicos 0600.
+
 ## 4. Opciones
 
 Se cambian en `/config` (fila del plugin) o con `claude plugin configure tokens-justos@tokens-justos`.

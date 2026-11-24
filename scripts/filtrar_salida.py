@@ -21,11 +21,13 @@ import hashlib
 import json
 import os
 import re
+import stat
 import sys
 import tempfile
 import time
 
-ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07]*(\x07|\x1b\\)")
+# OSC acotado y sin ESC dentro: la versión sin límite era cuadrática (80k car. de "\x1b]" = 12 s).
+ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]{0,4096}(?:\x07|\x1b\\)")
 SENAL = re.compile(r"error|warn|fail|traceback|exception|denied|fatal|panic|critical", re.I)
 LECTURA = re.compile(r"^\s*(sudo\s+(-\S+\s+)*)?(cat|bat|sed|head|tail|less|more|grep|egrep|rg|awk|jq|diff|"
                      r"nl|cut|sort|uniq|column|xxd|od|strings|git\s+(diff|show|blame|log\s.*-p))\b")
@@ -91,10 +93,13 @@ def recortar(lineas):
 
 def guardar(data, stdout, stderr, comando):
     scratch = data.get("scratchpad_dir")
-    base = scratch if scratch and os.path.isdir(scratch) else os.path.join(
+    base = scratch if isinstance(scratch, str) and os.path.isdir(scratch) else os.path.join(
         tempfile.gettempdir(), "tokens-justos-%d" % os.getuid())
     d = os.path.join(base, "tokens-justos", "bash")
     os.makedirs(d, mode=0o700, exist_ok=True)
+    st = os.lstat(d)                   # solo un directorio propio, no enlazado y no escribible por otros
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid() or st.st_mode & 0o022:
+        raise OSError("directorio no fiable: %s" % d)
     h = hashlib.sha1((str(data.get("tool_use_id")) + comando).encode()).hexdigest()[:8]
     ruta = os.path.join(d, "salida-%s-%s.txt" % (time.strftime("%Y%m%d-%H%M%S"), h))
     fd = os.open(ruta, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)

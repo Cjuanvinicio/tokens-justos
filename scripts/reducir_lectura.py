@@ -10,6 +10,11 @@ Qué hace:
 - No reduce si: TOKENS_JUSTOS_HIRES=1, la opción reducir_imagenes está desactivada, la ruta tiene
   una carpeta "diseno" o "design", o el nombre contiene "hires".
 - PDF: no hace nada. Read ya exige "pages" en los PDF de más de 10 páginas.
+- Seguridad: Claude Code evalúa los permisos contra la ruta que devuelve el hook (la copia), no
+  contra la original. Para no abrir un atajo a los permisos solo reduce imágenes cuyo destino real
+  (symlinks resueltos) está dentro del proyecto (cwd, CLAUDE_PROJECT_DIR) o del scratchpad, y no
+  reduce nada si hay reglas deny/ask de Read en la configuración. PIL solo abre PNG, JPEG, GIF y
+  WEBP (nunca EPS/PS, que llamarían a Ghostscript) y se descartan imágenes de más de 60 Mpx.
 
 Garantías: no devuelve permissionDecision (el flujo de permisos queda intacto), falla en abierto
 (sin PIL o ante cualquier error, sale 0 sin salida y Read lee el original) y no usa red.
@@ -17,12 +22,15 @@ Garantías: no devuelve permissionDecision (el flujo de permisos queda intacto),
 import hashlib
 import json
 import os
+import stat
 import sys
 import tempfile
 import time
 
 EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 VENTANA_REPETIR_S = 15 * 60
+FORMATOS = ("PNG", "JPEG", "GIF", "WEBP")   # PIL no prueba otros decodificadores (EPS -> Ghostscript)
+MAX_PIXELES = 60_000_000                    # bombas de descompresión y memoria en el miniserver
 
 
 def opcion(nombre, env, defecto):
@@ -37,20 +45,80 @@ def activo(v):
     return str(v).strip().lower() in ("1", "true", "si", "sí", "yes", "on")
 
 
+def dir_privado(ruta):
+    """Crea (0700) o acepta un directorio solo si es nuestro, no es un enlace y nadie más puede escribir."""
+    os.makedirs(ruta, mode=0o700, exist_ok=True)
+    st = os.lstat(ruta)
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid() or st.st_mode & 0o022:
+        raise OSError("directorio no fiable: %s" % ruta)
+    return ruta
+
+
+def temporal(d, suf):
+    """Temporal único 0600 en d (sin carreras entre lecturas paralelas)."""
+    return tempfile.mkstemp(dir=d, prefix=".tj-", suffix=suf)
+
+
+def borrar(ruta):
+    try:
+        os.unlink(ruta)
+    except OSError:
+        pass
+
+
 def dir_salida(data):
     scratch = data.get("scratchpad_dir")
-    base = scratch if scratch and os.path.isdir(scratch) else os.path.join(
+    base = scratch if isinstance(scratch, str) and os.path.isdir(scratch) else os.path.join(
         tempfile.gettempdir(), "tokens-justos-%d" % os.getuid())
-    d = os.path.join(base, "tokens-justos", "imagenes")
-    os.makedirs(d, mode=0o700, exist_ok=True)
-    return d
+    return dir_privado(os.path.join(base, "tokens-justos", "imagenes"))
 
 
 def dir_estado():
     base = os.environ.get("TOKENS_JUSTOS_STATE") or os.environ.get("CLAUDE_PLUGIN_DATA") or os.path.join(
         tempfile.gettempdir(), "tokens-justos-%d" % os.getuid())
-    os.makedirs(base, mode=0o700, exist_ok=True)
-    return base
+    return dir_privado(base)
+
+
+def dentro(real, raiz):
+    if not isinstance(raiz, str) or not raiz:
+        return False
+    raiz = os.path.realpath(raiz)
+    try:
+        return os.path.commonpath([real, raiz]) == raiz
+    except ValueError:
+        return False
+
+
+def raices(data):
+    return [data.get("cwd"), os.environ.get("CLAUDE_PROJECT_DIR"), data.get("scratchpad_dir")]
+
+
+def hay_reglas_read(data):
+    """True si alguna configuración tiene reglas deny/ask de Read (o no se puede leer): no reducir.
+
+    La copia reducida vive en el scratchpad, así que esas reglas no se aplicarían a ella.
+    """
+    archivos = [os.path.expanduser("~/.claude/settings.json"), os.path.expanduser("~/.claude/settings.local.json"),
+                "/etc/claude-code/managed-settings.json"]
+    for r in raices(data)[:2]:
+        if isinstance(r, str) and r:
+            archivos += [os.path.join(r, ".claude", "settings.json"), os.path.join(r, ".claude", "settings.local.json")]
+    for f in archivos:
+        try:
+            with open(f, encoding="utf-8") as fh:
+                cfg = json.load(fh)
+        except FileNotFoundError:
+            continue
+        except Exception:
+            return True                     # ante la duda, no tocar la lectura
+        perm = cfg.get("permissions") if isinstance(cfg, dict) else None
+        if not isinstance(perm, dict):
+            continue
+        for clave in ("deny", "ask"):
+            reglas = perm.get(clave) or []
+            if not isinstance(reglas, list) or any(str(x).strip().startswith("Read") for x in reglas):
+                return True
+    return False
 
 
 def repetida(ruta_original, sesion):
@@ -70,10 +138,14 @@ def repetida(ruta_original, sesion):
     else:
         est[clave] = ahora
         resultado = False
-    tmp = f + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(est, fh)
-    os.replace(tmp, f)
+    fd, tmp = temporal(os.path.dirname(f), ".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(est, fh)
+        os.replace(tmp, f)
+    except BaseException:
+        borrar(tmp)
+        raise
     return resultado
 
 
@@ -94,6 +166,9 @@ def main():
         return 0
     if not activo(opcion("reducir_imagenes", "TOKENS_JUSTOS_REDUCIR_IMAGENES", "true")):
         return 0
+    real = os.path.realpath(ruta)
+    if not any(dentro(real, r) for r in raices(data)) or hay_reglas_read(data):
+        return 0                       # fuera del proyecto o con reglas de Read: lectura normal
     partes = [p.lower() for p in ruta.split(os.sep)]
     if any(p in ("diseno", "diseño", "design") for p in partes[:-1]) or "hires" in partes[-1]:
         return 0
@@ -108,30 +183,41 @@ def main():
     except Exception:
         return 0
 
-    with Image.open(ruta) as im:
+    with Image.open(real, formats=FORMATOS) as im:
         ancho, alto = im.size
-        if max(ancho, alto) <= lado * 1.25:
+        if max(ancho, alto) <= lado * 1.25 or ancho * alto > MAX_PIXELES:
             return 0
-        if repetida(os.path.realpath(ruta), str(data.get("session_id") or "?")):
+        if repetida(real, str(data.get("session_id") or "?")):
             return 0
-        st = os.stat(ruta)
-        h = hashlib.sha1(("%s|%d|%d|%d" % (os.path.realpath(ruta), st.st_mtime_ns, st.st_size, lado))
+        st = os.stat(real)
+        h = hashlib.sha1(("%s|%d|%d|%d" % (real, st.st_mtime_ns, st.st_size, lado))
                          .encode()).hexdigest()[:10]
         base = os.path.splitext(os.path.basename(ruta))[0][:60]
         es_jpeg = im.format == "JPEG"
-        destino = os.path.join(dir_salida(data), "%s-%s-%d.%s" % (base, h, lado, "jpg" if es_jpeg else "png"))
+        d = dir_salida(data)
+        destino = os.path.join(d, "%s-%s-%d.%s" % (base, h, lado, "jpg" if es_jpeg else "png"))
+        if os.path.dirname(destino) != d:
+            return 0
+        if os.path.lexists(destino) and (os.path.islink(destino) or not os.path.isfile(destino)):
+            return 0                   # algo raro en el sitio de la copia: no redirigir la lectura
         if not os.path.isfile(destino):
             im.seek(0)
             copia = im.copy()
             copia.thumbnail((lado, lado), Image.LANCZOS)
-            if es_jpeg:
-                copia.convert("RGB").save(destino + ".tmp", "JPEG", quality=85, optimize=True)
-            else:
-                if copia.mode not in ("RGB", "RGBA", "L", "LA"):
-                    copia = copia.convert("RGBA")
-                copia.save(destino + ".tmp", "PNG", optimize=True)
-            os.replace(destino + ".tmp", destino)
-        with Image.open(destino) as red:
+            fd, tmp = temporal(d, ".tmp")
+            try:
+                with os.fdopen(fd, "wb") as fh:
+                    if es_jpeg:
+                        copia.convert("RGB").save(fh, "JPEG", quality=85, optimize=True)
+                    else:
+                        if copia.mode not in ("RGB", "RGBA", "L", "LA"):
+                            copia = copia.convert("RGBA")
+                        copia.save(fh, "PNG", optimize=True)
+                os.replace(tmp, destino)
+            except BaseException:
+                borrar(tmp)
+                raise
+        with Image.open(destino, formats=("PNG", "JPEG")) as red:
             nuevo = red.size
 
     nueva_entrada = dict(entrada)

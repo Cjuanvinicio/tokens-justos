@@ -21,6 +21,7 @@ Configuración (opción del plugin o variable de entorno):
 """
 import json
 import os
+import stat
 import sys
 import tempfile
 import time
@@ -46,11 +47,37 @@ def numero(nombre, env, defecto):
         return float(defecto)
 
 
+def dir_privado(ruta):
+    """Crea (0700) o acepta un directorio solo si es nuestro, no es un enlace y nadie más puede escribir.
+
+    Evita que otro usuario de la máquina prepare /tmp/tokens-justos-<uid> o un enlace simbólico.
+    """
+    os.makedirs(ruta, mode=0o700, exist_ok=True)
+    st = os.lstat(ruta)
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid() or st.st_mode & 0o022:
+        raise OSError("directorio no fiable: %s" % ruta)
+    return ruta
+
+
+def escribir_json(ruta, datos):
+    """Escritura atómica con temporal único 0600 (sin carreras entre sesiones paralelas)."""
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(ruta), prefix=".tj-", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(datos, fh)
+        os.replace(tmp, ruta)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
 def dir_estado():
     base = os.environ.get("TOKENS_JUSTOS_STATE") or os.environ.get("CLAUDE_PLUGIN_DATA") or os.path.join(
         tempfile.gettempdir(), "tokens-justos-%d" % os.getuid())
-    os.makedirs(base, mode=0o700, exist_ok=True)
-    return base
+    return dir_privado(base)
 
 
 def cargar_estado():
@@ -65,10 +92,7 @@ def cargar_estado():
 
 
 def guardar_estado(ruta, est):
-    tmp = ruta + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(est, fh)
-    os.replace(tmp, ruta)
+    escribir_json(ruta, est)
 
 
 def ultimo_turno(transcript):
@@ -113,7 +137,7 @@ def ultimo_turno(transcript):
                 return d.get("timestamp") or "", ctx
             if ini == 0 or bloque >= MAX_LECTURA:
                 return None
-            bloque *= 4
+            bloque = min(bloque * 4, MAX_LECTURA)   # tope real: 2+8+32+64 MB en el peor caso
 
 
 def segundos_desde(ts):

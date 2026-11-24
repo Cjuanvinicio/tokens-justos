@@ -1,13 +1,18 @@
 {
-  "description": "tokens-justos: aviso de caché fría al volver, reducción de imágenes grandes antes de Read y filtro opcional de Bash (desactivado). Solo avisan, añaden contexto o reducen copias; nunca deciden permisos y fallan en abierto.",
+  "description": "tokens-justos: aviso de caché fría al volver, reducción de imágenes grandes antes de Read y filtro opcional de Bash (desactivado). Solo avisan, añaden contexto o reducen copias; nunca deciden permisos y fallan en abierto. Todos pasan por scripts/puerta.sh dentro de 'sh -c ...; exit 0': aunque falten python3 o los scripts (plugin movido o borrado), el hook sale 0 y no bloquea.",
   "hooks": {
     "UserPromptSubmit": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "python3",
-            "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/scripts/aviso_cache_fria.py"],
+            "command": "sh",
+            "args": [
+              "-c",
+              "sh \"$1\" aviso; exit 0",
+              "tokens-justos",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/puerta.sh"
+            ],
             "timeout": 10,
             "onFailure": "continue"
           }
@@ -20,8 +25,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3",
-            "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/scripts/aviso_cache_fria.py"],
+            "command": "sh",
+            "args": [
+              "-c",
+              "sh \"$1\" aviso; exit 0",
+              "tokens-justos",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/puerta.sh"
+            ],
             "timeout": 10,
             "onFailure": "continue"
           }
@@ -35,7 +45,12 @@
           {
             "type": "command",
             "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/puerta.sh", "lectura"],
+            "args": [
+              "-c",
+              "sh \"$1\" lectura; exit 0",
+              "tokens-justos",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/puerta.sh"
+            ],
             "timeout": 20,
             "onFailure": "continue"
           }
@@ -49,7 +64,12 @@
           {
             "type": "command",
             "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/puerta.sh", "bash"],
+            "args": [
+              "-c",
+              "sh \"$1\" bash; exit 0",
+              "tokens-justos",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/puerta.sh"
+            ],
             "timeout": 15,
             "onFailure": "continue"
           }
