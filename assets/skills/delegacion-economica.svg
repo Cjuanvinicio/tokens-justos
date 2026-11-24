@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="t d">
+<title id="t">Delegación económica</title>
+<desc id="d">Un nodo que reparte el trabajo a tres nodos pequeños.</desc>
+<rect width="64" height="64" rx="14" fill="#131F23"/><rect x=".5" y=".5" width="63" height="63" rx="13.5" fill="none" stroke="#2B4047"/><circle cx="32" cy="17" r="6.5" fill="#F2B84B"/><path d="M32 23.5V34M15 44v-4a6 6 0 0 1 6-6h22a6 6 0 0 1 6 6v4M32 34v10" stroke="#F2B84B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="15" cy="49" r="4.3" stroke="#58C9B0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="32" cy="49" r="4.3" stroke="#58C9B0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="49" cy="49" r="4.3" stroke="#58C9B0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>

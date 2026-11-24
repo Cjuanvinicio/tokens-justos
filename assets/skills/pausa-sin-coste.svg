@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="t d">
+<title id="t">Pausa sin coste</title>
+<desc id="d">Anillo con un hueco y dos barras de pausa: dejar la sesión sin reescribir la caché.</desc>
+<rect width="64" height="64" rx="14" fill="#131F23"/><rect x=".5" y=".5" width="63" height="63" rx="13.5" fill="none" stroke="#2B4047"/><circle cx="32" cy="32" r="18" stroke="#F2B84B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="86 27" transform="rotate(-62 32 32)"/><path d="M26.5 25v14M37.5 25v14" stroke="#58C9B0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
